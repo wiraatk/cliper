@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClipForge — YouTube Video Clipper</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #070a0f;
+      --surface: #0d1117;
+      --surface2: #131920;
+      --surface3: #1a2330;
+      --border: #1e2d3d;
+      --border2: #243344;
+      --accent: #00e5ff;
+      --accent2: #7c3aed;
+      --accent3: #f97316;
+      --text: #e8f0fe;
+      --text2: #8899aa;
+      --text3: #4a5568;
+      --success: #10b981;
+      --error: #ef4444;
+      --warning: #f59e0b;
+      --glow: 0 0 40px rgba(0,229,255,0.15);
+      --glow-strong: 0 0 60px rgba(0,229,255,0.3);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── BACKGROUND ── */
+    .bg-grid {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background-image:
+        linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+    .bg-orb1 {
+      position: fixed; width: 600px; height: 600px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(124,58,237,0.12) 0%, transparent 70%);
+      top: -200px; right: -150px; pointer-events: none; z-index: 0;
+    }
+    .bg-orb2 {
+      position: fixed; width: 500px; height: 500px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(0,229,255,0.08) 0%, transparent 70%);
+      bottom: -100px; left: -100px; pointer-events: none; z-index: 0;
+    }
+
+    /* ── LAYOUT ── */
+    .wrapper {
+      position: relative; z-index: 1;
+      max-width: 860px; margin: 0 auto;
+      padding: 40px 24px 80px;
+    }
+
+    /* ── HEADER ── */
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 60px; padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .logo {
+      display: flex; align-items: center; gap: 12px;
+    }
+    .logo-icon {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; box-shadow: var(--glow);
+    }
+    .logo-text {
+      font-family: 'Syne', sans-serif; font-weight: 800; font-size: 22px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .logo-sub {
+      font-family: 'DM Mono', monospace; font-size: 10px;
+      color: var(--text3); letter-spacing: 0.15em; text-transform: uppercase;
+      display: block; margin-top: -2px;
+    }
+    .badge-beta {
+      background: linear-gradient(135deg, var(--accent2), #a855f7);
+      color: white; font-size: 10px; font-family: 'DM Mono', monospace;
+      padding: 3px 8px; border-radius: 20px; letter-spacing: 0.1em;
+      font-weight: 500;
+    }
+
+    /* ── HERO ── */
+    .hero { text-align: center; margin-bottom: 48px; }
+    .hero-tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(0,229,255,0.08); border: 1px solid rgba(0,229,255,0.2);
+      color: var(--accent); font-family: 'DM Mono', monospace; font-size: 11px;
+      letter-spacing: 0.12em; padding: 6px 14px; border-radius: 20px;
+      margin-bottom: 20px; text-transform: uppercase;
+    }
+    .hero-tag::before { content: '●'; font-size: 8px; animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+    .hero h1 {
+      font-family: 'Syne', sans-serif; font-size: clamp(32px, 6vw, 52px);
+      font-weight: 800; line-height: 1.1; margin-bottom: 16px;
+    }
+    .hero h1 span {
+      background: linear-gradient(135deg, var(--accent), var(--accent2) 60%, var(--accent3));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero p {
+      color: var(--text2); font-size: 16px; max-width: 480px;
+      margin: 0 auto; line-height: 1.7;
+    }
+
+    /* ── CARD ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px;
+      margin-bottom: 20px;
+      transition: border-color 0.3s;
+    }
+    .card:hover { border-color: var(--border2); }
+    .card-title {
+      font-family: 'Syne', sans-serif; font-weight: 700; font-size: 13px;
+      letter-spacing: 0.12em; text-transform: uppercase; color: var(--text2);
+      margin-bottom: 20px; display: flex; align-items: center; gap: 8px;
+    }
+    .card-title .step-num {
+      width: 22px; height: 22px; border-radius: 6px;
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700; color: white;
+      font-family: 'DM Mono', monospace;
+    }
+
+    /* ── URL INPUT ── */
+    .url-input-wrap {
+      display: flex; gap: 12px; align-items: stretch;
+    }
+    .url-field {
+      flex: 1; position: relative;
+    }
+    .url-field .yt-icon {
+      position: absolute; left: 16px; top: 50%; transform: translateY(-50%);
+      color: #ff4444; font-size: 18px; pointer-events: none;
+    }
+    input[type="text"], input[type="number"] {
+      width: 100%; background: var(--surface2);
+      border: 1px solid var(--border); border-radius: 12px;
+      color: var(--text); font-family: 'DM Mono', monospace; font-size: 13px;
+      padding: 14px 16px; outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .url-field input { padding-left: 44px; }
+    input[type="text"]:focus, input[type="number"]:focus {
+      border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0,229,255,0.1);
+    }
+    input::placeholder { color: var(--text3); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      gap: 8px; padding: 14px 24px; border-radius: 12px;
+      font-family: 'Syne', sans-serif; font-weight: 700; font-size: 14px;
+      cursor: pointer; border: none; transition: all 0.2s; white-space: nowrap;
+      letter-spacing: 0.03em;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #00b4d8);
+      color: var(--bg); box-shadow: 0 4px 20px rgba(0,229,255,0.3);
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px); box-shadow: 0 6px 30px rgba(0,229,255,0.45);
+    }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-secondary {
+      background: var(--surface2); color: var(--text);
+      border: 1px solid var(--border2);
+    }
+    .btn-secondary:hover { background: var(--surface3); border-color: var(--accent); color: var(--accent); }
+    .btn-success {
+      background: linear-gradient(135deg, var(--success), #059669);
+      color: white; box-shadow: 0 4px 20px rgba(16,185,129,0.3);
+    }
+    .btn-success:hover { transform: translateY(-1px); box-shadow: 0 6px 30px rgba(16,185,129,0.45); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none !important; }
+
+    /* ── VIDEO PREVIEW ── */
+    #preview-section { display: none; }
+    .video-meta {
+      display: flex; gap: 20px; align-items: flex-start;
+    }
+    .thumb-wrap {
+      width: 180px; flex-shrink: 0; border-radius: 12px; overflow: hidden;
+      border: 1px solid var(--border2); position: relative;
+    }
+    .thumb-wrap img { width: 100%; display: block; }
+    .duration-badge {
+      position: absolute; bottom: 6px; right: 6px;
+      background: rgba(0,0,0,0.85); color: white;
+      font-family: 'DM Mono', monospace; font-size: 11px;
+      padding: 2px 7px; border-radius: 4px;
+    }
+    .video-info { flex: 1; }
+    .video-title {
+      font-family: 'Syne', sans-serif; font-weight: 700; font-size: 16px;
+      margin-bottom: 8px; line-height: 1.4;
+    }
+    .video-channel {
+      color: var(--text2); font-size: 13px; margin-bottom: 12px;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .info-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 6px; padding: 4px 10px;
+      font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text2);
+      margin-right: 6px; margin-bottom: 6px;
+    }
+
+    /* ── TIMELINE ── */
+    .timeline-section { margin-top: 24px; }
+    .timeline-label {
+      font-family: 'DM Mono', monospace; font-size: 11px;
+      color: var(--text2); margin-bottom: 10px; letter-spacing: 0.08em;
+      display: flex; justify-content: space-between;
+    }
+    .timeline-bar {
+      position: relative; height: 8px;
+      background: var(--surface3); border-radius: 20px; cursor: pointer;
+      margin-bottom: 20px;
+    }
+    .timeline-range {
+      position: absolute; height: 100%; border-radius: 20px;
+      background: linear-gradient(90deg, var(--accent2), var(--accent));
+      transition: left 0.1s, width 0.1s;
+    }
+    .timeline-handle {
+      position: absolute; width: 16px; height: 16px; border-radius: 50%;
+      background: white; border: 2px solid var(--accent);
+      top: 50%; transform: translateY(-50%);
+      cursor: ew-resize; z-index: 2; box-shadow: 0 0 10px rgba(0,229,255,0.5);
+      transition: transform 0.1s;
+    }
+    .timeline-handle:hover { transform: translateY(-50%) scale(1.2); }
+    .time-inputs {
+      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px;
+    }
+    .time-input-group label {
+      display: block; font-family: 'DM Mono', monospace; font-size: 10px;
+      color: var(--text3); letter-spacing: 0.12em; text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .time-display {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px 14px;
+      font-family: 'DM Mono', monospace; font-size: 18px; font-weight: 500;
+      color: var(--accent); text-align: center;
+    }
+    .duration-display {
+      border-color: var(--accent2); color: var(--accent2);
+      position: relative; overflow: hidden;
+    }
+    .duration-display::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(124,58,237,0.1), transparent);
+      pointer-events: none;
+    }
+
+    /* ── QUALITY OPTIONS ── */
+    .quality-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 10px;
+    }
+    .quality-option {
+      border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px 12px; cursor: pointer; text-align: center;
+      transition: all 0.2s; background: var(--surface2);
+    }
+    .quality-option:hover { border-color: var(--border2); }
+    .quality-option.selected {
+      border-color: var(--accent); background: rgba(0,229,255,0.08);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    .quality-option .q-label {
+      font-family: 'Syne', sans-serif; font-weight: 700; font-size: 15px;
+      margin-bottom: 3px;
+    }
+    .quality-option.selected .q-label { color: var(--accent); }
+    .quality-option .q-sub {
+      font-family: 'DM Mono', monospace; font-size: 10px; color: var(--text3);
+    }
+
+    /* ── PROCESS PANEL ── */
+    #process-section { display: none; }
+    .progress-track {
+      background: var(--surface2); border-radius: 20px;
+      height: 6px; overflow: hidden; margin: 20px 0 8px;
+    }
+    .progress-fill {
+      height: 100%; border-radius: 20px; width: 0%;
+      background: linear-gradient(90deg, var(--accent2), var(--accent), var(--accent3));
+      background-size: 200% 100%;
+      transition: width 0.3s ease;
+      animation: shimmer 2s infinite linear;
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    .progress-label {
+      display: flex; justify-content: space-between; align-items: center;
+      font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text2);
+    }
+    .process-log {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 12px; padding: 16px; margin-top: 16px;
+      font-family: 'DM Mono', monospace; font-size: 12px; color: var(--text2);
+      max-height: 150px; overflow-y: auto; line-height: 1.8;
+    }
+    .log-line { opacity: 0; animation: fadeIn 0.3s forwards; }
+    .log-line.ok { color: var(--success); }
+    .log-line.info { color: var(--accent); }
+    .log-line.warn { color: var(--warning); }
+    .log-line.err { color: var(--error); }
+    @keyframes fadeIn { to { opacity: 1; } }
+
+    /* ── RESULT ── */
+    #result-section { display: none; }
+    .result-card {
+      background: linear-gradient(135deg, rgba(16,185,129,0.08), rgba(0,229,255,0.05));
+      border: 1px solid rgba(16,185,129,0.3); border-radius: 20px; padding: 32px;
+      text-align: center;
+    }
+    .result-icon {
+      font-size: 48px; margin-bottom: 16px; animation: bounceIn 0.5s ease;
+    }
+    @keyframes bounceIn {
+      0% { transform: scale(0.5); opacity: 0; }
+      70% { transform: scale(1.1); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .result-title {
+      font-family: 'Syne', sans-serif; font-weight: 800; font-size: 24px;
+      margin-bottom: 8px; color: var(--success);
+    }
+    .result-sub { color: var(--text2); font-size: 14px; margin-bottom: 24px; }
+    .result-stats {
+      display: flex; gap: 12px; justify-content: center;
+      flex-wrap: wrap; margin-bottom: 24px;
+    }
+    .stat-pill {
+      background: var(--surface); border: 1px solid var(--border2);
+      border-radius: 8px; padding: 8px 16px;
+      font-family: 'DM Mono', monospace; font-size: 12px; color: var(--text2);
+    }
+    .stat-pill strong { color: var(--text); font-weight: 500; }
+
+    /* ── SETUP GUIDE ── */
+    .setup-guide {
+      background: rgba(249,115,22,0.07); border: 1px solid rgba(249,115,22,0.25);
+      border-radius: 16px; padding: 24px; margin-bottom: 20px;
+    }
+    .setup-title {
+      font-family: 'Syne', sans-serif; font-weight: 700; font-size: 14px;
+      color: var(--accent3); margin-bottom: 12px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .setup-steps { counter-reset: step; }
+    .setup-step {
+      counter-increment: step; padding: 10px 0;
+      border-bottom: 1px solid rgba(249,115,22,0.1);
+      font-size: 13px; color: var(--text2); display: flex; gap: 12px;
+    }
+    .setup-step:last-child { border-bottom: none; }
+    .setup-step::before {
+      content: counter(step); width: 22px; height: 22px; flex-shrink: 0;
+      background: rgba(249,115,22,0.2); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'DM Mono', monospace; font-size: 11px; color: var(--accent3);
+    }
+    code {
+      background: var(--surface3); border: 1px solid var(--border);
+      padding: 1px 6px; border-radius: 4px;
+      font-family: 'DM Mono', monospace; font-size: 11px; color: var(--accent);
+    }
+
+    /* ── HOW IT WORKS ── */
+    .how-steps {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+      margin-top: 40px;
+    }
+    @media (max-width: 600px) { .how-steps { grid-template-columns: 1fr; } }
+    .how-step {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 20px; text-align: center;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .how-step:hover { transform: translateY(-3px); border-color: var(--border2); }
+    .how-step-icon {
+      font-size: 28px; margin-bottom: 12px;
+      display: flex; align-items: center; justify-content: center;
+      width: 52px; height: 52px; border-radius: 14px; margin: 0 auto 12px;
+      background: var(--surface2); border: 1px solid var(--border);
+    }
+    .how-step-title {
+      font-family: 'Syne', sans-serif; font-weight: 700; font-size: 13px;
+      margin-bottom: 6px;
+    }
+    .how-step p { font-size: 12px; color: var(--text2); line-height: 1.6; }
+
+    /* ── TOAST ── */
+    .toast-wrap {
+      position: fixed; bottom: 24px; right: 24px; z-index: 1000;
+      display: flex; flex-direction: column; gap: 8px; align-items: flex-end;
+    }
+    .toast {
+      background: var(--surface2); border: 1px solid var(--border2);
+      border-radius: 12px; padding: 12px 18px;
+      font-family: 'DM Mono', monospace; font-size: 12px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+      display: flex; align-items: center; gap: 8px;
+      animation: slideIn 0.3s ease, fadeOut 0.3s ease 2.7s forwards;
+      max-width: 320px;
+    }
+    .toast.success { border-color: rgba(16,185,129,0.4); color: var(--success); }
+    .toast.error { border-color: rgba(239,68,68,0.4); color: var(--error); }
+    .toast.info { border-color: rgba(0,229,255,0.4); color: var(--accent); }
+    @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    @keyframes fadeOut { to { opacity: 0; transform: translateX(20px); } }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--surface); }
+    ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text3); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 640px) {
+      .url-input-wrap { flex-direction: column; }
+      .video-meta { flex-direction: column; }
+      .thumb-wrap { width: 100%; }
+      .time-inputs { grid-template-columns: 1fr 1fr; }
+      header { flex-direction: column; gap: 12px; text-align: center; }
+    }
+
+    /* ── SEPARATOR ── */
+    .sep {
+      border: none; border-top: 1px solid var(--border);
+      margin: 8px 0 20px;
+    }
+
+    .mode-tabs {
+      display: flex; gap: 8px; margin-bottom: 20px;
+    }
+    .mode-tab {
+      flex: 1; padding: 10px; border-radius: 10px; cursor: pointer;
+      border: 1px solid var(--border); background: var(--surface2);
+      font-family: 'DM Mono', monospace; font-size: 11px; text-align: center;
+      color: var(--text2); transition: all 0.2s; letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .mode-tab.active {
+      background: rgba(0,229,255,0.1); border-color: var(--accent); color: var(--accent);
+    }
+
+    .api-notice {
+      background: rgba(124,58,237,0.08); border: 1px solid rgba(124,58,237,0.25);
+      border-radius: 12px; padding: 16px; margin-top: 16px;
+      font-size: 13px; color: var(--text2); display: flex; gap: 10px;
+    }
+    .api-notice-icon { flex-shrink: 0; font-size: 16px; }
+
+    .clip-preview-box {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+      padding: 20px; text-align: center; margin-top: 16px;
+    }
+    .clip-preview-box video {
+      width: 100%; border-radius: 8px; max-height: 260px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="bg-orb1"></div>
+<div class="bg-orb2"></div>
+
+<div class="wrapper">
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo">
+      <div class="logo-icon">✂️</div>
+      <div>
+        <div class="logo-text">ClipForge</div>
+        <span class="logo-sub">YouTube Video Clipper</span>
+      </div>
+    </div>
+    <span class="badge-beta">BETA v1.0</span>
+  </header>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-tag">AI-Powered Clip Engine</div>
+    <h1>Potong Video YouTube<br /><span>dalam Hitungan Detik</span></h1>
+    <p>Masukkan URL YouTube, tentukan durasi 30–60 detik, dan download klip sebagai file .mp4 langsung ke perangkatmu.</p>
+  </div>
+
+  <!-- STEP 1: URL INPUT -->
+  <div class="card">
+    <div class="card-title"><span class="step-num">1</span> Masukkan URL YouTube</div>
+    <div class="url-input-wrap">
+      <div class="url-field">
+        <span class="yt-icon">▶</span>
+        <input type="text" id="yt-url" placeholder="https://www.youtube.com/watch?v=..." />
+      </div>
+      <button class="btn btn-primary" onclick="fetchVideoInfo()">
+        <span id="fetch-btn-text">Ambil Info</span>
+      </button>
+    </div>
+    <div class="api-notice">
+      <span class="api-notice-icon">ℹ️</span>
+      <span>Sistem ini membutuhkan <strong>backend lokal</strong> yang menjalankan <code>yt-dlp</code> + <code>ffmpeg</code>. Lihat panduan setup di bawah atau gunakan mode Demo untuk simulasi.</span>
+    </div>
+
+    <!-- Mode Selector -->
+    <div style="margin-top:20px;">
+      <div class="mode-tabs">
+        <div class="mode-tab active" id="tab-demo" onclick="setMode('demo')">🎭 Mode Demo</div>
+        <div class="mode-tab" id="tab-local" onclick="setMode('local')">⚙️ Backend Lokal</div>
+      </div>
+      <div id="local-config" style="display:none;">
+        <div style="display:flex; gap:10px; align-items:center;">
+          <input type="text" id="backend-url" value="http://localhost:3000" style="flex:1;" placeholder="URL Backend (mis. http://localhost:3000)" />
+          <button class="btn btn-secondary" onclick="testBackend()" style="flex-shrink:0; font-size:12px; padding:12px 16px;">Tes Koneksi</button>
+        </div>
+        <div id="backend-status" style="font-family:'DM Mono',monospace; font-size:11px; color:var(--text3); margin-top:8px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 2: VIDEO PREVIEW + TIMELINE -->
+  <div class="card" id="preview-section">
+    <div class="card-title"><span class="step-num">2</span> Informasi Video & Pilih Segmen</div>
+
+    <div class="video-meta">
+      <div class="thumb-wrap">
+        <img id="thumb-img" src="" alt="thumbnail" />
+        <span class="duration-badge" id="duration-badge">0:00</span>
+      </div>
+      <div class="video-info">
+        <div class="video-title" id="v-title">—</div>
+        <div class="video-channel">
+          <span>📺</span><span id="v-channel">—</span>
+        </div>
+        <div>
+          <span class="info-pill">⏱ <span id="v-duration">—</span></span>
+          <span class="info-pill">👁 <span id="v-views">—</span></span>
+          <span class="info-pill">📅 <span id="v-date">—</span></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="timeline-section">
+      <div class="timeline-label">
+        <span>Pilih segmen klip (maks 60 detik)</span>
+        <span id="clip-valid-msg" style="color:var(--success); display:none;">✓ Durasi valid</span>
+      </div>
+      <div class="timeline-bar" id="timeline-bar">
+        <div class="timeline-range" id="timeline-range"></div>
+        <div class="timeline-handle" id="handle-start" data-handle="start"></div>
+        <div class="timeline-handle" id="handle-end" data-handle="end"></div>
+      </div>
+      <div class="time-inputs">
+        <div class="time-input-group">
+          <label>Mulai Dari</label>
+          <div class="time-display" id="disp-start">0:00</div>
+        </div>
+        <div class="time-input-group">
+          <label>Sampai</label>
+          <div class="time-display" id="disp-end">0:30</div>
+        </div>
+        <div class="time-input-group">
+          <label>Durasi Klip</label>
+          <div class="time-display duration-display" id="disp-dur">0:30</div>
+        </div>
+      </div>
+      <div id="dur-warning" style="color:var(--error); font-family:'DM Mono',monospace; font-size:11px; margin-top:8px; display:none;">
+        ⚠ Durasi harus antara 30–60 detik
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3: QUALITY -->
+  <div class="card" id="quality-section" style="display:none;">
+    <div class="card-title"><span class="step-num">3</span> Pilih Kualitas Output</div>
+    <div class="quality-grid">
+      <div class="quality-option" onclick="selectQuality(this,'360p')">
+        <div class="q-label">360p</div><div class="q-sub">~5–15 MB</div>
+      </div>
+      <div class="quality-option selected" onclick="selectQuality(this,'720p')">
+        <div class="q-label">720p HD</div><div class="q-sub">~20–50 MB</div>
+      </div>
+      <div class="quality-option" onclick="selectQuality(this,'1080p')">
+        <div class="q-label">1080p FHD</div><div class="q-sub">~50–120 MB</div>
+      </div>
+    </div>
+    <div style="margin-top:20px; text-align:right;">
+      <button class="btn btn-primary" id="clip-btn" onclick="startClipping()">
+        ✂️ &nbsp;Buat Klip .mp4
+      </button>
+    </div>
+  </div>
+
+  <!-- PROCESS -->
+  <div class="card" id="process-section">
+    <div class="card-title"><span class="step-num">4</span> Memproses Klip...</div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+    <div class="progress-label">
+      <span id="progress-status">Menginisialisasi...</span>
+      <span id="progress-pct">0%</span>
+    </div>
+    <div class="process-log" id="process-log"></div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="result-section">
+    <div class="result-card">
+      <div class="result-icon">✅</div>
+      <div class="result-title">Klip Berhasil Dibuat!</div>
+      <div class="result-sub" id="result-sub">File .mp4 siap untuk diunduh</div>
+      <div class="result-stats" id="result-stats"></div>
+      <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+        <button class="btn btn-success" id="dl-btn" onclick="downloadClip()">
+          ⬇ &nbsp;Download .mp4
+        </button>
+        <button class="btn btn-secondary" onclick="resetAll()">
+          ↺ &nbsp;Buat Klip Baru
+        </button>
+      </div>
+      <div class="clip-preview-box" id="preview-box" style="display:none;">
+        <video id="result-video" controls></video>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETUP GUIDE -->
+  <div class="setup-guide" style="margin-top:32px;">
+    <div class="setup-title">🔧 Panduan Setup Backend Lokal</div>
+    <p style="font-size:12px; color:var(--text2); margin-bottom:16px;">
+      Untuk menggunakan fitur download nyata, jalankan server backend berikut di komputermu:
+    </p>
+    <div class="setup-steps">
+      <div class="setup-step">
+        <span>Install dependensi: <code>pip install yt-dlp flask flask-cors</code> dan pastikan <code>ffmpeg</code> terinstall di sistem.</span>
+      </div>
+      <div class="setup-step">
+        <span>Simpan script <code>server.py</code> (tersedia di panel bawah) dan jalankan dengan <code>python server.py</code></span>
+      </div>
+      <div class="setup-step">
+        <span>Aktifkan tab <strong>Backend Lokal</strong> di atas, masukkan URL <code>http://localhost:5000</code>, klik Tes Koneksi.</span>
+      </div>
+      <div class="setup-step">
+        <span>Tempel URL YouTube, atur segmen waktu, pilih kualitas, lalu klik <strong>Buat Klip .mp4</strong>.</span>
+      </div>
+    </div>
+    <details style="margin-top:16px;">
+      <summary style="cursor:pointer; font-family:'DM Mono',monospace; font-size:12px; color:var(--accent); padding:8px 0;">
+        📄 Lihat kode server.py (Python/Flask)
+      </summary>
+      <pre id="server-code" style="background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:16px; margin-top:10px; overflow-x:auto; font-family:'DM Mono',monospace; font-size:11px; color:var(--text2); line-height:1.7; white-space:pre-wrap;"></pre>
+      <button class="btn btn-secondary" onclick="copyServerCode()" style="margin-top:10px; font-size:12px; padding:10px 16px;">
+        📋 Copy Kode
+      </button>
+    </details>
+  </div>
+
+  <!-- HOW IT WORKS -->
+  <div class="how-steps">
+    <div class="how-step">
+      <div class="how-step-icon">🔗</div>
+      <div class="how-step-title">1. Tempel URL</div>
+      <p>Copy URL dari YouTube dan tempelkan ke kolom input. Sistem akan mengambil metadata video secara otomatis.</p>
+    </div>
+    <div class="how-step">
+      <div class="how-step-icon">✂️</div>
+      <div class="how-step-title">2. Tentukan Segmen</div>
+      <p>Gunakan timeline interaktif untuk menentukan titik awal dan akhir klip. Durasi maksimal 60 detik.</p>
+    </div>
+    <div class="how-step">
+      <div class="how-step-icon">⬇️</div>
+      <div class="how-step-title">3. Download .mp4</div>
+      <p>Backend memotong video menggunakan ffmpeg dan mengembalikan file .mp4 siap download ke browser.</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-wrap" id="toast-wrap"></div>
+
+<script>
+// ─── STATE ───────────────────────────────────────────────────────────
+let state = {
+  mode: 'demo',
+  backendUrl: 'http://localhost:5000',
+  videoId: null,
+  videoData: null,
+  totalSeconds: 300,
+  startSec: 0,
+  endSec: 30,
+  quality: '720p',
+  resultBlob: null,
+  resultUrl: null,
+  dragging: null
+};
+
+// ─── DEMO VIDEO DATA ──────────────────────────────────────────────────
+const DEMO_VIDEOS = {
+  default: {
+    title: "Big Buck Bunny — Official Short Film [Demo]",
+    channel: "Blender Foundation",
+    duration: 596,
+    durationStr: "9:56",
+    views: "15.2M",
+    date: "Apr 10, 2008",
+    thumb: "https://img.youtube.com/vi/aqz-KE-bpKQ/mqdefault.jpg"
+  }
+};
+
+// ─── UTILS ────────────────────────────────────────────────────────────
+function secToMMSS(s) {
+  const m = Math.floor(s / 60), ss = Math.floor(s % 60);
+  return `${m}:${ss.toString().padStart(2,'0')}`;
+}
+
+function extractVideoId(url) {
+  const patterns = [
+    /[?&]v=([^&#]+)/,
+    /youtu\.be\/([^?&#]+)/,
+    /embed\/([^?&#]+)/,
+    /shorts\/([^?&#]+)/
+  ];
+  for (const p of patterns) {
+    const m = url.match(p);
+    if (m) return m[1];
+  }
+  return null;
+}
+
+function toast(msg, type = 'info') {
+  const wrap = document.getElementById('toast-wrap');
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.innerHTML = `${type==='success'?'✓':type==='error'?'✗':'ℹ'} ${msg}`;
+  wrap.appendChild(el);
+  setTimeout(() => el.remove(), 3200);
+}
+
+function setMode(mode) {
+  state.mode = mode;
+  document.getElementById('tab-demo').classList.toggle('active', mode==='demo');
+  document.getElementById('tab-local').classList.toggle('active', mode==='local');
+  document.getElementById('local-config').style.display = mode==='local' ? 'block' : 'none';
+  toast(mode==='demo' ? 'Mode Demo aktif — simulasi tanpa backend' : 'Mode Backend Lokal aktif', 'info');
+}
+
+// ─── FETCH VIDEO INFO ─────────────────────────────────────────────────
+async function fetchVideoInfo() {
+  const url = document.getElementById('yt-url').value.trim();
+  if (!url) { toast('Masukkan URL YouTube terlebih dahulu', 'error'); return; }
+
+  const vid = extractVideoId(url);
+  if (!vid) { toast('URL YouTube tidak valid', 'error'); return; }
+
+  state.videoId = vid;
+  const btn = document.getElementById('fetch-btn-text');
+  btn.textContent = '⏳ Mengambil...';
+
+  if (state.mode === 'demo') {
+    await simulateFetch(vid);
+  } else {
+    await fetchFromBackend(vid, url);
+  }
+  btn.textContent = 'Ambil Info';
+}
+
+async function simulateFetch(vid) {
+  await delay(1200);
+  const data = DEMO_VIDEOS.default;
+  data.thumb = `https://img.youtube.com/vi/${vid}/mqdefault.jpg`;
+  state.videoData = data;
+  state.totalSeconds = data.duration;
+  state.startSec = 0;
+  state.endSec = Math.min(30, data.duration);
+  showVideoPreview(data);
+  toast('Info video berhasil diambil (Mode Demo)', 'success');
+}
+
+async function fetchFromBackend(vid, url) {
+  try {
+    const res = await fetch(`${state.backendUrl}/info`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url })
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    state.videoData = data;
+    state.totalSeconds = data.duration;
+    state.startSec = 0;
+    state.endSec = Math.min(30, data.duration);
+    showVideoPreview(data);
+    toast('Info video berhasil diambil dari backend', 'success');
+  } catch (e) {
+    toast(`Gagal terhubung ke backend: ${e.message}`, 'error');
+  }
+}
+
+function showVideoPreview(data) {
+  document.getElementById('thumb-img').src = data.thumb;
+  document.getElementById('duration-badge').textContent = data.durationStr || secToMMSS(data.duration);
+  document.getElementById('v-title').textContent = data.title;
+  document.getElementById('v-channel').textContent = data.channel;
+  document.getElementById('v-duration').textContent = data.durationStr || secToMMSS(data.duration);
+  document.getElementById('v-views').textContent = data.views || '—';
+  document.getElementById('v-date').textContent = data.date || '—';
+
+  document.getElementById('preview-section').style.display = 'block';
+  document.getElementById('quality-section').style.display = 'block';
+
+  initTimeline();
+  updateTimelineDisplay();
+}
+
+// ─── TIMELINE ─────────────────────────────────────────────────────────
+function initTimeline() {
+  const bar = document.getElementById('timeline-bar');
+  const handles = ['handle-start', 'handle-end'];
+  handles.forEach(id => {
+    const el = document.getElementById(id);
+    el.addEventListener('mousedown', e => { state.dragging = id; e.preventDefault(); });
+    el.addEventListener('touchstart', e => { state.dragging = id; e.preventDefault(); }, {passive:false});
+  });
+  document.addEventListener('mousemove', onDrag);
+  document.addEventListener('touchmove', onDrag, {passive:false});
+  document.addEventListener('mouseup', () => state.dragging = null);
+  document.addEventListener('touchend', () => state.dragging = null);
+  updateTimelineDisplay();
+}
+
+function onDrag(e) {
+  if (!state.dragging) return;
+  e.preventDefault();
+  const bar = document.getElementById('timeline-bar');
+  const rect = bar.getBoundingClientRect();
+  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+  let pct = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+  let sec = Math.round(pct * state.totalSeconds);
+
+  if (state.dragging === 'handle-start') {
+    sec = Math.max(0, Math.min(sec, state.endSec - 1));
+    state.startSec = sec;
+  } else {
+    sec = Math.max(state.startSec + 1, Math.min(sec, state.totalSeconds));
+    state.endSec = sec;
+  }
+  updateTimelineDisplay();
+}
+
+function updateTimelineDisplay() {
+  const T = state.totalSeconds;
+  const startPct = (state.startSec / T) * 100;
+  const endPct = (state.endSec / T) * 100;
+  const dur = state.endSec - state.startSec;
+
+  document.getElementById('handle-start').style.left = `calc(${startPct}% - 8px)`;
+  document.getElementById('handle-end').style.left = `calc(${endPct}% - 8px)`;
+  document.getElementById('timeline-range').style.left = `${startPct}%`;
+  document.getElementById('timeline-range').style.width = `${endPct - startPct}%`;
+
+  document.getElementById('disp-start').textContent = secToMMSS(state.startSec);
+  document.getElementById('disp-end').textContent = secToMMSS(state.endSec);
+  document.getElementById('disp-dur').textContent = secToMMSS(dur);
+
+  const valid = dur >= 30 && dur <= 60;
+  const warn = document.getElementById('dur-warning');
+  const validMsg = document.getElementById('clip-valid-msg');
+  warn.style.display = (!valid && dur > 0) ? 'block' : 'none';
+  validMsg.style.display = valid ? 'block' : 'none';
+  document.getElementById('clip-btn').disabled = !valid;
+}
+
+// ─── QUALITY ──────────────────────────────────────────────────────────
+function selectQuality(el, q) {
+  document.querySelectorAll('.quality-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  state.quality = q;
+}
+
+// ─── CLIPPING ─────────────────────────────────────────────────────────
+async function startClipping() {
+  const dur = state.endSec - state.startSec;
+  if (dur < 30 || dur > 60) { toast('Durasi harus 30–60 detik', 'error'); return; }
+
+  document.getElementById('quality-section').style.display = 'none';
+  document.getElementById('process-section').style.display = 'block';
+
+  if (state.mode === 'demo') {
+    await simulateClipping(dur);
+  } else {
+    await clipFromBackend(dur);
+  }
+}
+
+async function simulateClipping(dur) {
+  const steps = [
+    { msg: '[INFO] Menginisialisasi engine...', type:'info', pct:5 },
+    { msg: '[INFO] Menghubungi server YouTube...', type:'info', pct:12 },
+    { msg: '[OK] Metadata video diterima', type:'ok', pct:20 },
+    { msg: `[INFO] Mengunduh segmen ${secToMMSS(state.startSec)} → ${secToMMSS(state.endSec)}`, type:'info', pct:30 },
+    { msg: '[INFO] Memproses stream video...', type:'info', pct:45 },
+    { msg: '[INFO] Menjalankan ffmpeg -ss ... -t ...', type:'info', pct:60 },
+    { msg: `[INFO] Mengkonversi ke MP4 (${state.quality})...`, type:'info', pct:72 },
+    { msg: '[INFO] Menggabungkan audio + video track...', type:'info', pct:84 },
+    { msg: '[OK] Encoding selesai!', type:'ok', pct:95 },
+    { msg: `[OK] File klip_${state.videoId}_${state.startSec}-${state.endSec}.mp4 siap`, type:'ok', pct:100 },
+  ];
+
+  for (const step of steps) {
+    await delay(500 + Math.random() * 600);
+    addLog(step.msg, step.type);
+    setProgress(step.pct, step.msg.replace(/\[.*?\]\s/, ''));
+  }
+
+  await delay(400);
+  showResult({ demo: true, dur, size: Math.round(dur * (state.quality==='1080p'?2.5:state.quality==='720p'?1.2:0.5) * 1024) });
+}
+
+async function clipFromBackend(dur) {
+  try {
+    addLog('[INFO] Mengirim permintaan ke backend...', 'info');
+    setProgress(10, 'Menghubungi backend...');
+
+    const url = document.getElementById('yt-url').value.trim();
+    const res = await fetch(`${state.backendUrl}/clip`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        url,
+        start: state.startSec,
+        end: state.endSec,
+        quality: state.quality
+      })
+    });
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({error:'Unknown error'}));
+      throw new Error(err.error || `HTTP ${res.status}`);
+    }
+
+    addLog('[INFO] Backend memproses...', 'info');
+    setProgress(50, 'ffmpeg sedang berjalan...');
+
+    const blob = await res.blob();
+    state.resultBlob = blob;
+    state.resultUrl = URL.createObjectURL(blob);
+
+    addLog('[OK] Klip berhasil diterima!', 'ok');
+    setProgress(100, 'Selesai!');
+
+    await delay(400);
+    showResult({ demo: false, dur, size: blob.size });
+  } catch (e) {
+    addLog(`[ERR] ${e.message}`, 'err');
+    setProgress(0, 'Gagal');
+    toast(`Error: ${e.message}`, 'error');
+  }
+}
+
+function addLog(msg, type='info') {
+  const log = document.getElementById('process-log');
+  const line = document.createElement('div');
+  line.className = `log-line ${type}`;
+  line.textContent = `${new Date().toLocaleTimeString('id-ID')} ${msg}`;
+  log.appendChild(line);
+  log.scrollTop = log.scrollHeight;
+}
+
+function setProgress(pct, status) {
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-pct').textContent = pct + '%';
+  document.getElementById('progress-status').textContent = status;
+}
+
+function showResult({ demo, dur, size }) {
+  document.getElementById('process-section').style.display = 'none';
+  document.getElementById('result-section').style.display = 'block';
+
+  const sizeKB = size > 1024*1024 ? `${(size/1024/1024).toFixed(1)} MB` : `${Math.round(size/1024)} KB`;
+  document.getElementById('result-sub').textContent = demo
+    ? 'Mode Demo: Klip disimulasikan. Aktifkan backend untuk download nyata.'
+    : `File .mp4 siap diunduh — ${sizeKB}`;
+
+  document.getElementById('result-stats').innerHTML = `
+    <div class="stat-pill">⏱ Durasi: <strong>${secToMMSS(dur)}</strong></div>
+    <div class="stat-pill">📐 Kualitas: <strong>${state.quality}</strong></div>
+    <div class="stat-pill">💾 Ukuran: <strong>${sizeKB}</strong></div>
+    <div class="stat-pill">🎬 Format: <strong>.mp4 (H.264)</strong></div>
+  `;
+
+  if (!demo && state.resultUrl) {
+    document.getElementById('preview-box').style.display = 'block';
+    document.getElementById('result-video').src = state.resultUrl;
+  }
+  toast('Klip berhasil dibuat!', 'success');
+}
+
+function downloadClip() {
+  if (state.mode === 'demo') {
+    toast('Mode Demo: Aktifkan backend lokal untuk download file nyata', 'info');
+    return;
+  }
+  if (!state.resultUrl) { toast('Tidak ada file untuk diunduh', 'error'); return; }
+  const a = document.createElement('a');
+  a.href = state.resultUrl;
+  a.download = `clip_${state.videoId}_${state.startSec}-${state.endSec}_${state.quality}.mp4`;
+  a.click();
+}
+
+function resetAll() {
+  state.videoId = null;
+  state.videoData = null;
+  state.resultBlob = null;
+  if (state.resultUrl) URL.revokeObjectURL(state.resultUrl);
+  state.resultUrl = null;
+  document.getElementById('yt-url').value = '';
+  document.getElementById('preview-section').style.display = 'none';
+  document.getElementById('quality-section').style.display = 'none';
+  document.getElementById('process-section').style.display = 'none';
+  document.getElementById('result-section').style.display = 'none';
+  document.getElementById('process-log').innerHTML = '';
+  document.getElementById('preview-box').style.display = 'none';
+  setProgress(0, '');
+}
+
+async function testBackend() {
+  const url = document.getElementById('backend-url').value.trim();
+  state.backendUrl = url;
+  const statusEl = document.getElementById('backend-status');
+  statusEl.textContent = '⏳ Menguji koneksi...';
+  statusEl.style.color = 'var(--text2)';
+  try {
+    const res = await fetch(`${url}/health`, { signal: AbortSignal.timeout(4000) });
+    if (res.ok) {
+      statusEl.textContent = '✓ Backend terhubung dan siap';
+      statusEl.style.color = 'var(--success)';
+      toast('Backend terhubung!', 'success');
+    } else throw new Error(`HTTP ${res.status}`);
+  } catch(e) {
+    statusEl.textContent = `✗ Gagal: ${e.message}`;
+    statusEl.style.color = 'var(--error)';
+    toast('Backend tidak dapat dihubungi', 'error');
+  }
+}
+
+function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+// ─── SERVER CODE ──────────────────────────────────────────────────────
+const SERVER_PY = `# server.py — ClipForge Backend
+# Jalankan: python server.py
+# Dependensi: pip install yt-dlp flask flask-cors
+
+from flask import Flask, request, jsonify, send_file
+from flask_cors import CORS
+import yt_dlp, subprocess, os, uuid, tempfile
+
+app = Flask(__name__)
+CORS(app)
+TMP = tempfile.gettempdir()
+
+@app.route('/health')
+def health():
+    return jsonify({"status": "ok", "version": "1.0"})
+
+@app.route('/info', methods=['POST'])
+def info():
+    data = request.json
+    url = data.get('url')
+    ydl_opts = {'quiet': True, 'no_warnings': True}
+    with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+        info = ydl.extract_info(url, download=False)
+    views = info.get('view_count', 0)
+    views_str = f"{views/1e6:.1f}M" if views > 1e6 else f"{views/1e3:.1f}K" if views > 1e3 else str(views)
+    dur = info.get('duration', 0)
+    m, s = divmod(dur, 60)
+    return jsonify({
+        'title': info.get('title',''),
+        'channel': info.get('uploader',''),
+        'duration': dur,
+        'durationStr': f"{m}:{s:02d}",
+        'views': views_str,
+        'date': info.get('upload_date','')[:4] + '-' + info.get('upload_date','')[4:6] + '-' + info.get('upload_date','')[6:],
+        'thumb': info.get('thumbnail','')
+    })
+
+@app.route('/clip', methods=['POST'])
+def clip():
+    data = request.json
+    url  = data.get('url')
+    start= int(data.get('start', 0))
+    end  = int(data.get('end', 30))
+    quality = data.get('quality', '720p')
+    height_map = {'360p': 360, '720p': 720, '1080p': 1080}
+    height = height_map.get(quality, 720)
+    uid = str(uuid.uuid4())[:8]
+    raw_path = os.path.join(TMP, f"raw_{uid}.mp4")
+    out_path = os.path.join(TMP, f"clip_{uid}.mp4")
+    ydl_opts = {
+        'format': f'bestvideo[height<={height}]+bestaudio/best[height<={height}]',
+        'outtmpl': raw_path,
+        'quiet': True,
+        'merge_output_format': 'mp4',
+    }
+    with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+        ydl.download([url])
+    dur = end - start
+    cmd = [
+        'ffmpeg', '-y',
+        '-ss', str(start),
+        '-i', raw_path,
+        '-t', str(dur),
+        '-c:v', 'libx264', '-crf', '23',
+        '-c:a', 'aac', '-b:a', '128k',
+        '-movflags', '+faststart',
+        out_path
+    ]
+    subprocess.run(cmd, check=True, capture_output=True)
+    os.remove(raw_path)
+    return send_file(out_path, as_attachment=True,
+                     download_name=f'clip_{start}-{end}_{quality}.mp4',
+                     mimetype='video/mp4')
+
+if __name__ == '__main__':
+    app.run(port=5000, debug=False)
+`;
+
+document.getElementById('server-code').textContent = SERVER_PY;
+
+function copyServerCode() {
+  navigator.clipboard.writeText(SERVER_PY)
+    .then(() => toast('Kode server.py disalin!', 'success'))
+    .catch(() => toast('Gagal menyalin kode', 'error'));
+}
+</script>
+</body>
+</html>
